@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: leak-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chaos
+  template:
+    metadata:
+      labels:
+        app: chaos
+    spec:
+      containers:
+      - name: memory-leaker
+        image: busybox
+        command: ["sh", "-c", "while true; do dd if=/dev/zero of=/dev/shm/fill-$(date +%s) bs=1M count=10; sleep 1; done"]
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "100m"
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
